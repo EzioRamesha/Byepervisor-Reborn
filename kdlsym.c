@@ -4,6 +4,7 @@
 #include "util.h"
 #include "kdlsym.h"
 
+#include "offsets/11_60.h"
 #include "offsets/12_70.h"
 #include "offsets/13_00.h"
 #include "offsets/13_20.h"
@@ -24,6 +25,8 @@ uint64_t kgadget(kgadget_t gadget)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11600000:
+    return ktext(g_gadget_map_1160[gadget]);
   case 0x12700000:
     return ktext(g_gadget_map_1270[gadget]);
   case 0x13000000:
@@ -44,6 +47,8 @@ uint64_t kdlsym(ksym_t sym)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11600000:
+    return ktext(g_sym_map_1160[sym]);
   case 0x12700000:
     return ktext(g_sym_map_1270[sym]);
   case 0x13000000:
@@ -64,6 +69,8 @@ uint64_t rawoff(ksym_t sym)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11600000:
+    return g_sym_map_1160[sym];
   case 0x12700000:
     return g_sym_map_1270[sym];
   case 0x13000000:
