@@ -7,11 +7,16 @@ cd "$(dirname "$0")"
 CC=${HV_CC:-gcc}
 LD=${HV_LD:-ld}
 OBJCOPY=${HV_OBJCOPY:-objcopy}
+if [ "$(uname -s)" = "Darwin" ] && [ -z "${HV_CC:-}" ]; then
+  CC="clang --target=x86_64-unknown-elf"
+  LD="${HV_LD:-ld.lld}"
+  OBJCOPY="${HV_OBJCOPY:-llvm-objcopy}"
+fi
 CFLAGS="-O2 -ffreestanding -nostdlib -fno-pic -fno-plt \
   -fno-stack-protector -fno-stack-clash-protection \
   -fomit-frame-pointer -fno-asynchronous-unwind-tables \
   -fcf-protection=none -fno-jump-tables -mgeneral-regs-only \
-  -mno-red-zone -Wall -Wextra"
+  -mno-red-zone -Wno-unused-command-line-argument -Wall -Wextra"
 
 $CC $CFLAGS -c break_hv.c -o break_hv.o
 $CC -c entry.S -o entry.o

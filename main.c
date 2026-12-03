@@ -710,7 +710,6 @@ int main(void)
 
       sceKernelSleep(5);
     }
->>>>>>> pr-30
   } else {
     // Copy our payload that runs from startup_mp into kernel cave
     kwrite(kdlsym(KERNEL_SYM_DATA_CAVE) + 0x1000, break_hv, break_hv_len);
