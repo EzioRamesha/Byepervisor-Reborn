@@ -24,6 +24,7 @@ else
 endif
 
 ELF := byepervisor_reborn.elf
+PROBE_ELF := probe_1120.elf
 
 PAYLOAD_DIR := break_hv_payload
 PAYLOAD_HDR := $(PAYLOAD_DIR)/break_hv.h
@@ -32,7 +33,7 @@ PAYLOAD_1001_HDR := $(PAYLOAD_1001_DIR)/break_hv_1001.h
 
 CFLAGS := -Wall -Werror -Wno-unused-function -Wno-unused-const-variable -g -O0 -I./include -lSceSystemService
 
-all: $(ELF)
+all: $(ELF) $(PROBE_ELF)
 
 $(PAYLOAD_HDR): $(PAYLOAD_DIR)/break_hv.c $(PAYLOAD_DIR)/entry.S $(PAYLOAD_DIR)/link.ld
 	sh $(PAYLOAD_DIR)/build.sh
@@ -40,11 +41,14 @@ $(PAYLOAD_HDR): $(PAYLOAD_DIR)/break_hv.c $(PAYLOAD_DIR)/entry.S $(PAYLOAD_DIR)/
 $(PAYLOAD_1001_HDR): $(PAYLOAD_1001_DIR)/break_hv.c $(PAYLOAD_1001_DIR)/entry.S $(PAYLOAD_1001_DIR)/link.ld
 	sh $(PAYLOAD_1001_DIR)/build.sh
 
-$(ELF): $(PAYLOAD_HDR) $(PAYLOAD_1001_HDR) main.c fw_1001.c fw_1001_textmap.c kdlsym.c khook.c resume_hook_1140.c resume_hook_1160.c paging.c util.c
+$(ELF): $(PAYLOAD_HDR) $(PAYLOAD_1001_HDR) main.c fw_1001.c fw_1001_textmap.c hv_1060.c kdlsym.c khook.c resume_hook_1140.c resume_hook_1160.c paging.c util.c
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
+$(PROBE_ELF): tools/probe_1120_data.c
+	$(CC) $(CFLAGS) -o $@ $<
+
 clean:
-	rm -f $(ELF)
+	rm -f $(ELF) $(PROBE_ELF)
 	rm -f $(PAYLOAD_DIR)/break_hv.h $(PAYLOAD_DIR)/break_hv.bin $(PAYLOAD_DIR)/break_hv.elf $(PAYLOAD_DIR)/*.o
 	rm -f $(PAYLOAD_1001_DIR)/break_hv_1001.h $(PAYLOAD_1001_DIR)/break_hv_1001.bin $(PAYLOAD_1001_DIR)/break_hv_1001.elf $(PAYLOAD_1001_DIR)/*.o
 

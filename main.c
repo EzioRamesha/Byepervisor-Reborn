@@ -42,6 +42,7 @@
 
 uint64_t g_hv_base_pa;
 int sceSystemStateMgrEnterStandby(void);
+int run_fw_1060(void);
 
 static int install_test_hook(int core_id, uint64_t cave)
 {
@@ -524,6 +525,15 @@ int main(void)
 
   // We need system ucred to pin to core 0
   kernel_set_ucred_authid(getpid(), 0x4800000000000007);
+
+  /* 10.60 uses a dedicated GameOS-return carrier (regular model). */
+  if ((fw & 0xffff0000U) == 0x10600000U) {
+    if (soc_id == 0x840fd0) {
+      notifyf("[ERROR] Byepervisor Reborn\n10.60 Pro is not supported\n");
+      return 1;
+    }
+    return run_fw_1060();
+  }
 
   /* 10.01 uses a separately qualified, fail-closed resume path. */
   if ((fw & 0xffff0000U) == 0x10010000U) {

@@ -12,7 +12,7 @@ if [ "$(uname -s)" = "Darwin" ] && [ -z "${HV_CC:-}" ]; then
   LD="${HV_LD:-ld.lld}"
   OBJCOPY="${HV_OBJCOPY:-llvm-objcopy}"
 fi
-CFLAGS="-O2 -ffreestanding -nostdlib -fno-pic -fno-plt \
+CFLAGS="-Os -ffreestanding -nostdlib -fno-pic -fno-plt \
   -fno-stack-protector -fno-stack-clash-protection \
   -fomit-frame-pointer -fno-asynchronous-unwind-tables \
   -fcf-protection=none -fno-jump-tables -mgeneral-regs-only \
