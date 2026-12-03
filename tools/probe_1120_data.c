@@ -101,6 +101,31 @@ int main(void)
     }
   }
 
+  uint64_t idt1[2] = {0};
+  if (kernel_copyout(ktext_base + OFF_IDT_1120 + 16, idt1, sizeof(idt1)) == 0) {
+    uint64_t db_handler = (idt1[0] & 0xFFFFULL) |
+                          (((idt1[0] >> 48) & 0xFFFFULL) << 16) |
+                          ((idt1[1] & 0xFFFFFFFFULL) << 32);
+    uint32_t db_ist = (uint32_t)((idt1[0] >> 32) & 7);
+    printf("[probe_1120] IDT[1] (#DB) = 0x%016lx 0x%016lx (handler_off=0x%lx ist=%u)\n",
+           idt1[0], idt1[1], db_handler - ktext_base, db_ist);
+    if (out) {
+      fprintf(out, "IDT1_HANDLER_OFF=0x%lx\nIDT1_IST=%u\n", db_handler - ktext_base, db_ist);
+    }
+  }
+
+  uint32_t dmpml4i_val = 0, dmpdpi_val = 0, pml4pml4i_val = 0;
+  if (kernel_copyout(ktext_base + OFF_PMAP_1120 + 0x29C, &dmpml4i_val, 4) == 0 &&
+      kernel_copyout(ktext_base + OFF_PMAP_1120 + 0x2A0, &dmpdpi_val, 4) == 0 &&
+      kernel_copyout(ktext_base + OFF_PMAP_1120 - 0x11AC, &pml4pml4i_val, 4) == 0) {
+    printf("[probe_1120] globals: dmpml4i=0x%x dmpdpi=0x%x pml4pml4i=0x%x\n",
+           dmpml4i_val, dmpdpi_val, pml4pml4i_val);
+    if (out) {
+      fprintf(out, "GLOBAL_DMPML4I=0x%x\nGLOBAL_DMPDPI=0x%x\nGLOBAL_PML4PML4I=0x%x\n",
+              dmpml4i_val, dmpdpi_val, pml4pml4i_val);
+    }
+  }
+
   uint64_t tss0_rsp0 = 0;
   if (kernel_copyout(ktext_base + OFF_TSS_1120 + 4, &tss0_rsp0, sizeof(tss0_rsp0)) == 0) {
     printf("[probe_1120] TSS[0].rsp0 = 0x%016lx\n", tss0_rsp0);
