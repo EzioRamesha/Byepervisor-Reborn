@@ -4,6 +4,7 @@
 #include "util.h"
 #include "kdlsym.h"
 
+#include "offsets/11_40.h"
 #include "offsets/11_60.h"
 #include "offsets/12_70.h"
 #include "offsets/13_00.h"
@@ -25,6 +26,8 @@ uint64_t kgadget(kgadget_t gadget)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11400000:
+    return ktext(g_gadget_map_1140[gadget]);
   case 0x11600000:
     return ktext(g_gadget_map_1160[gadget]);
   case 0x12700000:
@@ -34,7 +37,7 @@ uint64_t kgadget(kgadget_t gadget)
   case 0x13200000:
     return ktext(g_gadget_map_1320[gadget]);
   case 0x13600000:
-    return ktext(g_gadget_map_1360[gadget]);    
+    return ktext(g_gadget_map_1360[gadget]);
   default:
     return 0;
   }
@@ -47,6 +50,8 @@ uint64_t kdlsym(ksym_t sym)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11400000:
+    return ktext(g_sym_map_1140[sym]);
   case 0x11600000:
     return ktext(g_sym_map_1160[sym]);
   case 0x12700000:
@@ -56,7 +61,7 @@ uint64_t kdlsym(ksym_t sym)
   case 0x13200000:
     return ktext(g_sym_map_1320[sym]);
   case 0x13600000:
-    return ktext(g_sym_map_1360[sym]);    
+    return ktext(g_sym_map_1360[sym]);
   default:
     return 0;
   }
@@ -69,6 +74,8 @@ uint64_t rawoff(ksym_t sym)
     return 0;
 
   switch(kernel_get_fw_version() & 0xffff0000) {
+  case 0x11400000:
+    return g_sym_map_1140[sym];
   case 0x11600000:
     return g_sym_map_1160[sym];
   case 0x12700000:
@@ -78,7 +85,7 @@ uint64_t rawoff(ksym_t sym)
   case 0x13200000:
     return g_sym_map_1320[sym];
   case 0x13600000:
-    return g_sym_map_1360[sym];    
+    return g_sym_map_1360[sym];
   default:
     return 0;
   }
