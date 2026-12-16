@@ -41,3 +41,45 @@ jobs:
         with:
           name: byepervisor-reborn
           path: byepervisor_reborn.elf
+
+  publish:
+    name: Publish Release (${{ github.ref_name }})
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: byepervisor-reborn
+
+      - name: Publish GitHub release
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          short="${GITHUB_SHA::7}"
+          sha="$(sha256sum byepervisor_reborn.elf | cut -d' ' -f1)"
+          cat > notes.md <<EOF
+          Byepervisor Reborn **$tag** ([\`$short\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)) — Multi-FW PS5 Hypervisor Exploit Payload.
+
+          - \`byepervisor_reborn.elf\` SHA-256: \`$sha\`
+
+          ### Implemented Firmwares
+          - **10.01**, **10.60**
+          - **11.40** (runtime VMCB discovery), **11.60** (regular & Pro, hardware validated)
+          - **12.00, 12.02, 12.20, 12.40, 12.60, 12.70**
+          - **13.00** (untested), **13.20**, **13.40**, **13.42**, **13.60**
+          - **11.20** *(partial: \`.data\` + \`kstuff-lite\` gadgets verified; \`.text\` gadgets pending dump)*
+          EOF
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "Byepervisor Reborn $tag" --notes-file notes.md
+            gh release upload "$tag" byepervisor_reborn.elf --clobber
+          else
+            gh release create "$tag" byepervisor_reborn.elf --target "$GITHUB_SHA" \
+              --title "Byepervisor Reborn $tag" --notes-file notes.md
+          fi

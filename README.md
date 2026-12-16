@@ -6,13 +6,15 @@ PS5 hypervisor exploit for 6.xx - 13.60 firmware. Bug details can be found [here
 
 Very similarly to (one version of) [byepervisor of old](https://github.com/PS5Dev/Byepervisor), this exploits the rest mode path too :)
 
-Currently only the following firmwares are fully supported:
+Currently the following firmwares are implemented in `include/offsets/`:
 
-- 11.60 (regular and Pro consoles; hardware validated)
-- 13.60
-- 13.20
-- 13.00 (untested)
-- 10.01 (regular console; PS5 Pro is not yet supported)
+- **10.01** (regular console; PS5 Pro not yet supported)
+- **10.60**
+- **11.40** (runtime VMCB discovery via `resume_hook_1140.c`)
+- **11.60** (regular and Pro consoles; hardware validated)
+- **12.00, 12.02, 12.20, 12.40, 12.60, 12.70**
+- **13.00** (untested), **13.20**, **13.40**, **13.42**, **13.60**
+- **11.20** *(partial — `.data` symbols + `kstuff-lite` gadgets verified; `.text` gadgets still pending an 11.20 kernel `.text` dump; `tools/probe_1120_data.c` included)*
 
 However this bug should technically be exploitable as low as 6.xx. With modifications, it could work on 14.00 as well, but this is not provided here, especially since there is no public 14.00 kernel exploit anyways.
 
