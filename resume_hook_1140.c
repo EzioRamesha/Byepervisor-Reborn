@@ -33,9 +33,9 @@
 #define FALLBACKS_OFF           0x1400ULL
 #define HANDLER_OFF             0x2400ULL
 #define AP_SOURCE_OFF           0x2800ULL
-#define AP_COPY_SIZE            0x800ULL
-#define SAVE_OFF                0x3000ULL
-#define STASH_OFF               0x3400ULL
+#define AP_COPY_SIZE            0xd00ULL
+#define SAVE_OFF                0x3500ULL
+#define STASH_OFF               RESUME_1140_STASH_OFF
 
 #define SAVE_STATE              0x00ULL
 #define SAVE_GATE_LO            0x08ULL
